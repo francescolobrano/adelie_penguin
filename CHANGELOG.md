@@ -13,6 +13,8 @@
 
 ### Fixed
 - A script error of the window when going from the OSC monitor tab straight to Network.
+- *(package of 0.9.2 replaced on 2026-12-22, second build)* Broken corners of the octagons with Zoom Normal and Big.
+- *(second build)* Texts and numbers cut or on top of each other: core numbers on Macs with many cores, long names of Macs, disks, workspaces and network ports, OSC addresses, cue times on narrow phones with a big zoom, the credit line over the OSC log.
 
 ### Not changed
 - Key apps and their readers.

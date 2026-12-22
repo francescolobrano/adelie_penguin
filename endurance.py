@@ -4009,7 +4009,7 @@ PAGE = """<!doctype html>
   .hx{--k:14px;position:relative;padding:2px;background:var(--c,var(--or));
       clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
   .hx>.in{background:var(--bg);padding:10px 14px;
-      clip-path:polygon(calc(var(--k) - 1px) 0,calc(100% - var(--k) + 1px) 0,100% calc(var(--k) - 1px),100% calc(100% - var(--k) + 1px),calc(100% - var(--k) + 1px) 100%,calc(var(--k) - 1px) 100%,0 calc(100% - var(--k) + 1px),0 calc(var(--k) - 1px))}
+      clip-path:polygon(calc(0% + var(--k) - 1px) 0,calc(100% - var(--k) + 1px) 0,100% calc(0% + var(--k) - 1px),100% calc(100% - var(--k) + 1px),calc(100% - var(--k) + 1px) 100%,calc(0% + var(--k) - 1px) 100%,0 calc(100% - var(--k) + 1px),0 calc(0% + var(--k) - 1px))}
   .nodes{display:flex;justify-content:center;gap:10px}
   .nd{position:relative;width:76px;height:76px;flex:none}   /* 0.9.1: regular octagon */
   .nd svg{position:absolute;left:0;top:0;width:76px;height:76px;display:block}
@@ -4184,6 +4184,8 @@ function fitRow(id){var e=document.getElementById(id),f=10;e.style.fontSize="";e
   var ts=e.querySelectorAll(".tag");
   function set(f){for(var i=0;i<ts.length;i++){ts[i].style.fontSize=f+"px";ts[i].style.overflow="visible";ts[i].style.maxWidth="none";ts[i].style.flex="none";ts[i].style.padding="1px "+(f>8?4:3)+"px"}}
   set(f);while(f>6.5&&e.scrollWidth>e.clientWidth+1){f-=.5;set(f)}if(e.scrollWidth>e.clientWidth+1){e.style.flexWrap="wrap";e.style.justifyContent="center";set(8)}}
+function fitCt(){var L=document.querySelectorAll("#list .ct"),i,e,w,c;for(i=0;i<L.length;i++){e=L[i];if(e._f0===undefined)e._f0=e.style.fontSize;e.style.fontSize=e._f0;w=e.scrollWidth;c=e.clientWidth;if(c>0&&w>c){e.style.fontSize=(Math.floor(parseFloat(getComputedStyle(e).fontSize)*c/w*10)/10-.1)+"px"}}}
+window.addEventListener("resize",function(){fitRow("memtags");fitRow("tabs");fitCt()});
 function pullB(e){pullT(e.getAttribute("data-ip"),e.getAttribute("data-on"))}
 function pullT(ip,on){fetch("/pull?ip="+encodeURIComponent(ip)+"&on="+on,{method:"POST"}).catch(function(){})}
 function setH(id,h){var e=document.getElementById(id);if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -4390,7 +4392,7 @@ function tick(){
     if(!ap)ap='<div class="empty">NO ACTIVE APP</div>';
     document.getElementById("apps").innerHTML=ap;
     setH("kdt","Key app in details"+(s.key_label?" &middot; "+esc(s.key_label)+(s.key_beta?" (beta)":""):""));
-    setH("list",detailsHtml(s));
+    setH("list",detailsHtml(s));fitCt();
     callHtml(s);
   }).catch(function(e){tbusy=0;applyBlink()});
 }
@@ -4881,7 +4883,7 @@ function tick(){
     document.getElementById("cnt").textContent=s.log.length+"/"+s.max;
     document.getElementById("log").innerHTML=s.log.map(function(e){
       return '<div class="r"><div class="l1"><span class="tm">'+esc(e.t)+'</span><span class="ad">'+esc(e.addr)+(e.args?' <span class="ag">'+esc(e.args)+'</span>':'')+'</span></div>'
-        +'<div class="l2">&rarr; <b>'+esc(e.dst)+':'+e.port+'</b> &middot; da '+esc(e.src)+':'+e.sport+'</div></div>'}).join("");
+        +'<div class="l2">&rarr; <b>'+esc(e.dst)+':'+e.port+'</b> &middot; from '+esc(e.src)+':'+e.sport+'</div></div>'}).join("");
   }).catch(function(){busy=false;var st=document.getElementById("st");st.textContent="adélie penguin is not responding";st.style.color="var(--sbd)"});
 }
 setInterval(tick,2000);tick();
@@ -5028,6 +5030,20 @@ SKIN_PAGE_CSS = """
   .title .ea::after{content:"";position:absolute;left:.3em;top:.09em;width:.36em;height:.17em;background:currentColor;-webkit-clip-path:polygon(0 100%,58% 0,100% 0,24% 100%);clip-path:polygon(0 100%,58% 0,100% 0,24% 100%)}
   body.hacker .title .ea::after{top:-.05em}
   html{overflow-x:hidden}
+  .ct{white-space:nowrap}
+  .nn{white-space:normal;overflow-wrap:anywhere}
+  .nq{flex:1 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .an{white-space:normal;overflow-wrap:anywhere}
+  .cl3{white-space:normal;overflow-wrap:anywhere}
+  .kh{letter-spacing:.06em}.cue.sm .cn{letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.cols .kh{white-space:normal;overflow-wrap:anywhere}
+  .row .l{white-space:normal;overflow-wrap:anywhere;line-height:15px}.row b.l+span.l{flex:0 0 auto;max-width:60%}
+  .credit{position:static!important}
+  select{max-width:100%!important;box-sizing:border-box;padding:4px 12px!important;text-overflow:ellipsis;overflow:hidden;min-width:0;contain:paint}
+  .auto input[type=number]{padding:3px 9px!important;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .ad{white-space:normal;overflow-wrap:anywhere}
+  .card .h b{white-space:normal;overflow-wrap:anywhere;min-width:0}.card .h span{flex:none}
+  .ifr .n{white-space:normal;overflow-wrap:anywhere}
+  #tags .tag{white-space:normal;overflow-wrap:anywhere;text-align:center}
   .nd polygon{fill:var(--bg)}
   .tag,.rb,.zm a,.card,.tile,.mt,.advb,.expl,.warn{background-color:var(--bg)}
   .tag.dc1{background-color:var(--sbd)}
