@@ -1,8 +1,8 @@
 #!/bin/bash
-# The Endurance 0.9.1 - control window (Endurance style, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
+# Adélie Penguin 0.9.2 (until 0.9.1: The Endurance) - control window (the skins of Puffin, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
 # Also: "launcher --status" and "launcher --do <command>" (used by the window). If the window cannot open, a plain dialog version is used.
 # It does not open the browser. The monitor is viewed from the phone.
-VER="0.9.1"
+VER="0.9.2"
 # On Apple Silicon the app may start under Rosetta (translated); the graphic window needs a native process.
 if [ "$1" != "--status" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ] && [ -z "$DP_NATIVE" ]; then
   export DP_NATIVE=1
@@ -22,9 +22,9 @@ if [ "$1" != "--status" ]; then   # the status poll (every few seconds) does not
   [ -x "$PY" ] || { chmod +x "$DIR"/python-*/bin/* 2>/dev/null; [ -x "$PY" ] || PY=/usr/bin/python3; }
 fi
 ICON="$DIR/AppIcon.icns"
-TITLE="The Endurance $VER"
+TITLE="Adélie Penguin $VER"
 OLD_CFG="$HOME/Library/Application Support/The Magi System"
-CFG_DIR="$HOME/Library/Application Support/The Endurance"
+CFG_DIR="$HOME/Library/Application Support/The Endurance"   # 0.9.2: the folder keeps the old name: settings and log go on as they are
 [ -d "$OLD_CFG" ] && [ ! -e "$CFG_DIR" ] && cp -R "$OLD_CFG" "$CFG_DIR" 2>/dev/null
 CFG="$CFG_DIR/settings"
 
@@ -58,7 +58,7 @@ save_cfg() {
 running() { pgrep -f "endurance\.py$" >/dev/null; }
 osc_running() { pgrep -f "[t]cpdump -l -U -n -p -i" >/dev/null; }
 
-# ---- network interfaces: which ports The Endurance may use (file "dev=1|0", shared with the monitor; never set = all) ----
+# ---- network interfaces: which ports Adélie Penguin may use (file "dev=1|0", shared with the monitor; never set = all) ----
 NETSEL="$CFG_DIR/net-interfaces"
 dev_val() {  # $1 = dev -> prints 1 (monitored) or 0; never set = 1; set but not listed = 0 (new port)
   [ -f "$NETSEL" ] || { printf 1; return; }
@@ -162,7 +162,7 @@ start_it() {
   pkill -f "qlab_timers\\.py$" 2>/dev/null; pkill -f "dummy_plug\\.py$" 2>/dev/null; sleep 1   # old copies of the previous script hold QLab's port
   DP_SYS="$SYS" DP_APPS="$APPS" DP_QLAB="$QLAB" DP_PEERS="$PEERS" nohup "$PY" "$DIR/endurance.py" >"$LOG" 2>&1 </dev/null &
   for i in 1 2 3 4 5 6 7 8; do sleep 0.5; running && return 0; done
-  ERR="Could not start The Endurance. $(tail -n 4 "$LOG" 2>/dev/null)"
+  ERR="Could not start Adélie Penguin. $(tail -n 4 "$LOG" 2>/dev/null)"
   return 1
 }
 
@@ -171,7 +171,7 @@ stop_it() {
   for i in 1 2 3 4 5 6; do running || return 0; sleep 0.5; done
   pkill -9 -f "endurance\.py$" 2>/dev/null
   sleep 0.5
-  running && { ERR="Could not stop The Endurance. Try Activity Monitor (search python)."; return 1; }
+  running && { ERR="Could not stop Adélie Penguin. Try Activity Monitor (search python)."; return 1; }
   return 0
 }
 
@@ -226,8 +226,8 @@ do_quitapp() {  # $1 = app name (must be in the list, QLab is protected)
   printf '{"cmd":"quitapp","ok":true,"name":"%s","still":%s,"before":"%s","after":"%s"}\n' "$(jstr "$name")" "$still" "$(jstr "$(mem_text "$before")")" "$(jstr "$(mem_text "$after")")"
 }
 do_defcon_sens() {
-  if ! running; then res defcon-sens false "Start The Endurance first."; return; fi
-  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/defcon/sens?value=$1" 2>/dev/null)" = "ok" ]; then res defcon-sens true "ok"; else res defcon-sens false "The Endurance did not answer."; fi
+  if ! running; then res defcon-sens false "Start Adélie Penguin first."; return; fi
+  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/defcon/sens?value=$1" 2>/dev/null)" = "ok" ]; then res defcon-sens true "ok"; else res defcon-sens false "Adélie Penguin did not answer."; fi
 }
 
 # ---- OSC monitor (tcpdump with privileges, pipes in /tmp/endurance-osc) ----
@@ -239,7 +239,7 @@ osc_post() {  # $1 = enable?devs=... | disable -> "ok" if the app accepted it
 
 do_osc_on() {
   local devs d script
-  if ! running; then res osc-on false "Start The Endurance first, then enable the OSC monitor."; return; fi
+  if ! running; then res osc-on false "Start Adélie Penguin first, then enable the OSC monitor."; return; fi
   devs="$(net_devs | tr '\n' ',')lo0"
   if [ "$(osc_post "enable?devs=$devs")" != "ok" ]; then res osc-on false "The OSC monitor could not be prepared (it is locked in SHOW mode). Try again."; return; fi
   # tcpdump is started through a variable so that this script never matches its own pkill pattern
@@ -269,7 +269,7 @@ OSA
 }
 
 # ---- monitoring times ----
-apply_times() {  # sys apps qlab peers -> saves; restarts The Endurance if it is running
+apply_times() {  # sys apps qlab peers -> saves; restarts Adélie Penguin if it is running
   SYS="$(fmt "$1")"; APPS="$(fmt "$2")"; QLAB="$(fmt "$3")"; PEERS="$(fmt "$4")"
   save_cfg
   if running; then stop_it && start_it; fi
@@ -291,11 +291,11 @@ do_times() {
 }
 
 # ---- DEFCON log, network, key app (the monitor must be running; the pages in the browser show the same data) ----
-need_run() { running || { res "$1" false "Start The Endurance first."; return 1; }; }
+need_run() { running || { res "$1" false "Start Adélie Penguin first."; return 1; }; }
 
 do_defcon_clear() {
   need_run defcon-clear || return
-  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/defcon/clear" 2>/dev/null)" = "ok" ]; then res defcon-clear true "ok"; else res defcon-clear false "The Endurance did not answer."; fi
+  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/defcon/clear" 2>/dev/null)" = "ok" ]; then res defcon-clear true "ok"; else res defcon-clear false "Adélie Penguin did not answer."; fi
 }
 
 do_defcon_export() {  # $1 = pdf | csv -> file in ~/Downloads, shown in Finder
@@ -340,13 +340,13 @@ do_keyapps() {
   local out
   need_run keyapps || return
   out="$(curl -s --max-time 3 "http://127.0.0.1:$PORT/keyapps" 2>/dev/null)"
-  case "$out" in "{"*"}") printf '{"cmd":"keyapps","ok":true,"data":%s}\n' "$out" ;; *) res keyapps false "The Endurance did not answer." ;; esac
+  case "$out" in "{"*"}") printf '{"cmd":"keyapps","ok":true,"data":%s}\n' "$out" ;; *) res keyapps false "Adélie Penguin did not answer." ;; esac
 }
 
 do_call() {  # $1 = ip of the Mac to call
   need_run call || return
   [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || { res call false "Invalid address."; return; }
-  if [ "$(curl -s --max-time 6 -X POST "http://127.0.0.1:$PORT/call?ip=$1" 2>/dev/null)" = "ok" ]; then res call true "ok"; else res call false "The call was not delivered: The Endurance may not be running on that Mac, or its network port is not monitored."; fi
+  if [ "$(curl -s --max-time 6 -X POST "http://127.0.0.1:$PORT/call?ip=$1" 2>/dev/null)" = "ok" ]; then res call true "ok"; else res call false "The call was not delivered: Adélie Penguin may not be running on that Mac, or its network port is not monitored."; fi
 }
 
 do_keyset() {  # $1 = setting, $2 = value
@@ -355,7 +355,7 @@ do_keyset() {  # $1 = setting, $2 = value
   if [ "$(curl -s --max-time 3 -X POST -G --data-urlencode "k=$1" --data-urlencode "v=$2" "http://127.0.0.1:$PORT/keyset" 2>/dev/null)" = "ok" ]; then res keyset true "ok"; else res keyset false "Value not accepted for $1."; fi
 }
 
-# ---- keep awake: while The Endurance is open the Mac does not turn the display off, does not go to sleep and the screensaver does not start (battery or AC).
+# ---- keep awake: while Adélie Penguin is open the Mac does not turn the display off, does not go to sleep and the screensaver does not start (battery or AC).
 # Nothing is changed in System Settings: it uses caffeinate, which ends with this app. The choice is remembered between launches.
 awake_stop() { local p; read -r p 2>/dev/null < "$UI_DIR/awake.pid"; p="${p//[^0-9]/}"; [ -n "$p" ] && kill "$p" 2>/dev/null; rm -f "$UI_DIR/awake.pid"; }
 awake_start() {
@@ -379,14 +379,21 @@ do_zoom() {  # $1 = small | normal | big (remembered between launches)
   case "$1" in small|normal|big) mkdir -p "$CFG_DIR" && printf '%s' "$1" > "$CFG_DIR/zoom"; res zoom true "ok" ;; *) res zoom false "bad value" ;; esac
 }
 
+SKIN_RE='^(dark|light|fantasy|scifi|cg [0-9]{1,3} [0-9]{1,3}|hacker (green|blue|red))$'
+do_skin() {  # $1 = the skin (see Resources/skin.js), remembered between launches; the phone pages read the same file
+  if [[ "$1" =~ $SKIN_RE ]]; then
+    if mkdir -p "$CFG_DIR" && printf '%s' "$1" > "$CFG_DIR/skin"; then res skin true "ok"; else res skin false "Could not save the skin."; fi
+  else res skin false "bad value"; fi
+}
+
 do_mode() {  # $1 = edit | show
   need_run mode || return
-  if [ "$(curl -s --max-time 5 -X POST "http://127.0.0.1:$PORT/mode?value=$1" 2>/dev/null)" = "ok" ]; then res mode true "ok"; else res mode false "The Endurance did not answer."; fi
+  if [ "$(curl -s --max-time 5 -X POST "http://127.0.0.1:$PORT/mode?value=$1" 2>/dev/null)" = "ok" ]; then res mode true "ok"; else res mode false "Adélie Penguin did not answer."; fi
 }
 
 do_keyapp() {  # $1 = app name (empty = none)
   need_run keyapp || return
-  if [ "$(curl -s --max-time 3 -X POST -G --data-urlencode "name=$1" "http://127.0.0.1:$PORT/keyapp" 2>/dev/null)" = "ok" ]; then res keyapp true "ok"; else res keyapp false "The Endurance did not answer."; fi
+  if [ "$(curl -s --max-time 3 -X POST -G --data-urlencode "name=$1" "http://127.0.0.1:$PORT/keyapp" 2>/dev/null)" = "ok" ]; then res keyapp true "ok"; else res keyapp false "Adélie Penguin did not answer."; fi
 }
 
 # ---- status for the window ($1 = tab shown in the window: home, defcon, osc, autosave, network, disk) ----
@@ -402,17 +409,18 @@ status_json() {
     case "$EXTRA" in "{"*"}") ;; *) EXTRA="null" ;; esac
   fi
   case "$ST" in *'"osc_enabled": true'*) osc=true ;; esac
-  local ZM="" CACHE="$UI_DIR/nets.cache" NL="" ln AWK=false AP=""
+  local ZM="" SK="" CACHE="$UI_DIR/nets.cache" NL="" ln AWK=false AP=""
   read -r AP 2>/dev/null < "$UI_DIR/awake.pid"; AP="${AP//[^0-9]/}"; [ -n "$AP" ] && kill -0 "$AP" 2>/dev/null && AWK=true
   read -r ZM < "$CFG_DIR/zoom" 2>/dev/null; ZM="${ZM//[^a-z]/}"; ZM="${ZM:0:8}"
+  IFS= read -r SK < "$CFG_DIR/skin" 2>/dev/null; [[ "$SK" =~ $SKIN_RE ]] || SK=dark
   if [ -f "$CACHE" ] && [ $(( $(date +%s) - $(stat -f %m "$CACHE" 2>/dev/null || echo 0) )) -lt 30 ]; then
     { IFS= read -r HOST; while IFS= read -r ln; do NL="$NL$ln"$'\n'; done; } < "$CACHE"
   else
     HOST="$(scutil --get LocalHostName 2>/dev/null)"; NL="$(net_lines)"
     mkdir -p "$UI_DIR" 2>/dev/null && { printf '%s\n%s\n' "$HOST" "$NL" > "$CACHE.tmp" && mv "$CACHE.tmp" "$CACHE"; } 2>/dev/null
   fi
-  printf '{"version":"%s","running":%s,"osc":%s,"port":%s,"host":"%s","zoom":"%s","awake":%s,"netsel":%s,"state":%s,"extra":%s,"times":{"sys":%s,"apps":%s,"qlab":%s,"peers":%s},"nets":[' \
-    "$VER" "$run" "$osc" "$PORT" "$(jstr "$HOST")" "$ZM" "$AWK" "$NS" "$ST" "$EXTRA" "$(fmt "$SYS")" "$(fmt "$APPS")" "$(fmt "$QLAB")" "$(fmt "$PEERS")"
+  printf '{"version":"%s","running":%s,"osc":%s,"port":%s,"host":"%s","zoom":"%s","skin":"%s","awake":%s,"netsel":%s,"state":%s,"extra":%s,"times":{"sys":%s,"apps":%s,"qlab":%s,"peers":%s},"nets":[' \
+    "$VER" "$run" "$osc" "$PORT" "$(jstr "$HOST")" "$ZM" "$SK" "$AWK" "$NS" "$ST" "$EXTRA" "$(fmt "$SYS")" "$(fmt "$APPS")" "$(fmt "$QLAB")" "$(fmt "$PEERS")"
   while IFS='|' read -r NAME IPA MODE RT; do
     [ -n "$IPA" ] || continue
     printf '%s{"name":"%s","ip":"%s","mode":"%s","router":"%s"}' "$sep" "$(jstr "$NAME")" "$(jstr "$IPA")" "$(jstr "$MODE")" "$(jstr "$RT")"; sep=","
@@ -433,9 +441,9 @@ status_json() {
 # ---- workspace autosave (the monitor must be running; the page and this window share the same setting) ----
 do_autosave() {  # $1 = 1|0, $2 = minutes
   local en="$1" mi="$2"
-  if ! running; then res autosave false "Start The Endurance first."; return; fi
+  if ! running; then res autosave false "Start Adélie Penguin first."; return; fi
   [[ "$mi" =~ ^[0-9]+(\.[0-9]+)?$ ]] || mi=5
-  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/autosave?enabled=$en&minutes=$mi" 2>/dev/null)" = "ok" ]; then res autosave true "ok"; else res autosave false "The Endurance did not answer."; fi
+  if [ "$(curl -s --max-time 3 -X POST "http://127.0.0.1:$PORT/autosave?enabled=$en&minutes=$mi" 2>/dev/null)" = "ok" ]; then res autosave true "ok"; else res autosave false "Adélie Penguin did not answer."; fi
 }
 
 do_cmd() {
@@ -465,6 +473,7 @@ do_cmd() {
     keyset) do_keyset "$1" "$2" ;;
     mode) do_mode "$1" ;;
     zoom) do_zoom "$1" ;;
+    skin) do_skin "$1" ;;
     awake) do_awake "$1" ;;
     netsel) do_netsel "$1" "$2" ;;
     *) res "$c" false "Unknown command." ;;
@@ -548,7 +557,7 @@ fallback_loop() {
   local B3 ans M
   while true; do
     if running; then B3="Stop"; else B3="Start"; fi
-    M="THE ENDURANCE $VER"$'\n'"Status: $(running && echo RUNNING || echo STOPPED)   OSC MONITOR: $(curl -s --max-time 1 "http://127.0.0.1:$PORT/state" 2>/dev/null | grep -q '"osc_enabled": true' && echo ON || echo OFF)"$'\n\n'"Device addresses (same network):"
+    M="ADÉLIE PENGUIN $VER"$'\n'"Status: $(running && echo RUNNING || echo STOPPED)   OSC MONITOR: $(curl -s --max-time 1 "http://127.0.0.1:$PORT/state" 2>/dev/null | grep -q '"osc_enabled": true' && echo ON || echo OFF)"$'\n\n'"Device addresses (same network):"
     while IFS='|' read -r n ip md rt; do [ -n "$ip" ] && M="$M"$'\n'"  http://$ip:$PORT  ($n${md:+, $md}${rt:+, gateway $rt})"; done <<< "$(net_lines)"
     M="$M"$'\n'"Add /osc for the OSC monitor."$'\n\n'"crafted by Francesco Lo Brano"
     ans="$(fb_ask "$M" "$B3")"

@@ -1,8 +1,12 @@
-# The Endurance
+# Adélie Penguin
+
+<p align="center"><img src="AdelieIcon_1024.png" width="160" alt="Adélie Penguin"></p>
+
+*Until version 0.9.1 this app was called **The Endurance**. Same app, same settings, new name and look.*
 
 A show-risk monitor for live-show Macs. It watches the machine that runs your show (QLab and other key apps), tells you at a glance how close it is to trouble, and serves everything as a web page you can open from your phone.
 
-Crafted by Francesco Lo Brano. Version 0.9.1 (pre-release).
+Crafted by Francesco Lo Brano. Version 0.9.2 (pre-release).
 
 > **Status: pre-release.** Developed and used on real shows, but several features have only been tested with simulations. See [Tested / untested](#tested--untested).
 
@@ -10,10 +14,11 @@ Crafted by Francesco Lo Brano. Version 0.9.1 (pre-release).
 
 - **DEFCON level (5 to 1):** a single risk score built from CPU, per-core load, RAM and memory pressure, swap, temperature, thermal limit, disk and key-app usage, with a history log (exportable as PDF/CSV).
 - **Key app monitoring:** QLab (active cue timers over OSC), Reaper, Smaart (multi-input SPL), PowerPoint, Live Professor (DSP load) and a "QLab + Live Professor" combined mode. More readers are marked beta.
-- **Main / backup Macs:** reads other Macs running The Endurance or QLab on the network, the active cues of the backup, pings, Pull info and Call.
+- **Main / backup Macs:** reads other Macs running Adélie Penguin or QLab on the network, the active cues of the backup, pings, Pull info and Call.
 - **Network and disk views:** interfaces, device discovery, disk space, throughput, latency and S.M.A.R.T. status.
 - **OSC monitor:** live view of OSC messages on chosen interfaces.
 - **Workspace autosave** for QLab, **EDIT / SHOW** modes, and an opt-in choice of which network ports the app may touch.
+- **Six skins**, the same as its sister app Puffin: Dark, Light, C-G (colour and gradient of your choice), Fantasy, Sci-Fi and Hacker. The phone pages follow the choice.
 - Runs with a native control window on the Mac and a web page designed for Safari on iPhone (default port `8080`). The **Phone view** tab shows that same page inside the Mac window.
 
 Everything is local. Nothing is sent to the internet, and the browser is never opened automatically.
@@ -28,13 +33,13 @@ Everything is local. Nothing is sent to the internet, and the browser is never o
 ## Install
 
 1. Download the latest zip from the [Releases](../../releases) page. It contains the app, a PDF install guide and a short PDF presentation.
-2. Unzip it. If a previous version is open, quit it first.
+2. Unzip it. If a previous version (also The Endurance 0.9.x) is open, quit it first: they use the same port. Your settings are kept.
 3. The app is **not signed with an Apple developer certificate**, so macOS will block the first launch. The install guide in the zip lists the exact steps and the Terminal commands to open it.
 4. Start the monitor from the control window, then open `http://<MAC-IP>:8080` on your phone.
 
 ## Repository layout
 
-The source files sit at the root of the repository. In the app they go inside `The_Endurance.app/Contents/`:
+The source files sit at the root of the repository. In the app they go inside `Adelie_Penguin.app/Contents/`:
 
 ```
 launcher                 -> MacOS/launcher                 bash launcher and control commands
@@ -42,6 +47,9 @@ endurance.py             -> Resources/endurance.py         monitor and web serve
 endurance_temp.py        -> Resources/endurance_temp.py    CPU temperature reader (IOKit), run as a separate process
 endurance_window.js      -> Resources/endurance_window.js  control window (JXA + WebKit)
 window.html              -> Resources/window.html          control window page
+skin.css, skin.js        -> Resources/                     the skins, shared by the window and the phone pages
+skin_fx.js               -> Resources/skin_fx.js           moving backgrounds of the Home tab
+licenses/                -> Resources/licenses/            licences of the third-party parts
 oui.gz, AppIcon.icns     -> Resources/                     network vendor list, app icon
 Info.plist               -> Info.plist
 ```
@@ -50,21 +58,24 @@ The bundled Python runtimes (`python-aarch64`, `python-x86_64`) are not in the r
 
 ## Tested / untested
 
-Tested on real Macs (Apple Silicon, MacBook Pro and Air): the core monitor, DEFCON, QLab cue timers, Smaart multi-input SPL, Live Professor DSP load, and the 0.9.1 control window (octagon look, Phone view, start from a folder with spaces in its name).
+Tested on real Macs (Apple Silicon, MacBook Pro and Air): the core monitor, DEFCON, QLab cue timers, Smaart multi-input SPL, Live Professor DSP load, and the control window (Phone view, start from a folder with spaces in its name). For 0.9.2: start, the six skins, the Info menu and the phone pages, on one Apple Silicon Mac.
 
 Not yet tested on real hardware or workspaces:
 
 - Pull info and Call between two Macs
 - Keep awake (screensaver and sleep left alone for a long time)
 - PowerPoint through OSC (OSCPoint) and PowerPoint Automation
+- 0.9.2 on Intel Macs and with a real show running
 - Quit from the Dock menu
 - Beta key-app readers (Ableton, Arena, vMix and others)
 - Scale of the Live Professor DSP value (assumed 0 to 1, shown as a percentage)
 
 ## Disclaimer
 
-The Endurance is a monitoring aid, not a guarantee. It can be wrong or silent. Do not rely on it as the only safeguard for a live show. Use it at your own risk; see the license for the full warranty disclaimer.
+Adélie Penguin is a monitoring aid, not a guarantee. It can be wrong or silent. Do not rely on it as the only safeguard for a live show. Use it at your own risk; see the license for the full warranty disclaimer.
 
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Francesco Lo Brano.
+
+Third-party parts (Python and its libraries, DejaVu Sans Condensed, Noto Serif CJK) keep their own licences: see [`licenses/`](licenses) or *Info > Third-party credits* in the app.

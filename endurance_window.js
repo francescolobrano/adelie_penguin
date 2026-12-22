@@ -1,4 +1,4 @@
-// The Endurance - control window (JXA + WebKit, nothing to install).
+// Adelie Penguin (until 0.9.1: The Endurance) - control window (JXA + WebKit, nothing to install).
 // Usage: osascript -l JavaScript endurance_window.js <icon.icns> <launcher> <window.html> <work dir>
 // The page talks to this script through its title ("CMD:{json}"); commands run as `launcher --do ...`
 // and the status comes from `launcher --status`, both through files in the work dir (never blocking the window).
@@ -6,6 +6,7 @@ ObjC.import('Cocoa');
 ObjC.import('WebKit');
 
 var W = {};
+var NAME = 'Ad\u00e9lie Penguin';
 var LAUNCHER = '', WORK = '', pending = {}, statusAsked = 0, statusRunning = false, seq = 0, TAB = 'home';
 var stateAsked = 0, stateRunning = false;   // fast refresh of the monitor state (home tab): one curl per second
 
@@ -40,10 +41,20 @@ function setTimer(sec) {
   W.timer = $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(sec, W.delegate, 'tick:', null, true);
   W.sec = sec;
 }
+// the page is one text: the skins (skin.css, skin.js) and the backgrounds (skin_fx.js) go inside it, because a page loaded
+// from a string cannot read other local files
+function pageText() {
+  var src = fileText(W.html), dir = String(W.html).replace(/[^\/]*$/, '');
+  if (!src) { return '<body style="background:#000;color:#ff8a00">window.html not found</body>'; }
+  [['/*SKIN_CSS*/', 'skin.css'], ['/*SKIN_JS*/', 'skin.js'], ['/*SKIN_FX*/', 'skin_fx.js']].forEach(function (x) {
+    var t = fileText(dir + x[1]) || '';
+    src = src.replace(x[0], function () { return t; });
+  });
+  return src;
+}
 function reloadWeb() {
   try {
-    var src = fileText(W.html) || '<body style="background:#000;color:#ff8a00">window.html not found</body>';
-    W.web.loadHTMLStringBaseURL(src, $.NSURL.fileURLWithPath(W.html));
+    W.web.loadHTMLStringBaseURL(pageText(), $.NSURL.fileURLWithPath(W.html));
     TAB = 'home'; statusAsked = 0; stateAsked = 0; statusRunning = false; stateRunning = false;
   } catch (e) { log('reload failed: ' + e); }
 }
@@ -82,6 +93,12 @@ function runCommand(c) {
     // confirmed in the window: quit for real (the launcher then stops the monitor). If the app is stuck, kill it after 5 s.
     allowQuit();
     $.NSApplication.sharedApplication.terminate(null);
+    return;
+  }
+  if (c.name === 'licence') {     // Info > Third-party credits: a text of Resources/licenses
+    var ln = String((c.args || [''])[0]).replace(/[^A-Za-z0-9.\-]/g, '');
+    var lt = fileText(String(W.html).replace(/[^\/]*$/, '') + 'licenses/' + ln + '.txt');
+    push('window.dpResult', JSON.stringify({ cmd: 'licence', ok: !!lt, data: lt || '' }));
     return;
   }
   seq += 1;
@@ -124,7 +141,7 @@ function dockQuit() {
     try { W.win.makeKeyAndOrderFront(null); } catch (e) {}
     try { app.activateIgnoringOtherApps(true); } catch (e) {}
     var al = $.NSAlert.alloc.init;
-    al.messageText = 'Quit The Endurance?';
+    al.messageText = 'Quit ' + NAME + '?';
     al.informativeText = 'Quitting stops the monitor.';
     al.addButtonWithTitle('Quit');
     al.addButtonWithTitle('Cancel');
@@ -134,7 +151,15 @@ function dockQuit() {
   } catch (e) { W.inQuitAlert = false; log('dock quit: ' + e); allowQuit(); try { $.NSApplication.sharedApplication.terminate(null); } catch (e2) {} }
 }
 
+// Info menu: the page opens the panel
+function pageInfo(what) {
+  showWin();
+  try { W.web.evaluateJavaScriptCompletionHandler("window.dpInfo&&window.dpInfo('" + what + "')", noop); } catch (e) { log('info: ' + e); }
+}
+
 var DP_METHODS = {
+    'showInfo:': { types: ['void', ['id']], implementation: function (s) { pageInfo('about'); } },
+    'showCredits:': { types: ['void', ['id']], implementation: function (s) { pageInfo('credits'); } },
     'applicationShouldTerminateAfterLastWindowClosed:': {
       types: ['bool', ['id']],
       implementation: function (app) { return false; }
@@ -239,13 +264,13 @@ function runWindow(argv) {
   W.html = html;
   LAUNCHER = argv[1];
   WORK = argv[3];
-  // name shown next to the Apple menu and in the Dock: "The Endurance" instead of "osascript"
-  try { $.NSProcessInfo.processInfo.processName = 'The Endurance'; } catch (e) {}
+  // name shown next to the Apple menu and in the Dock: the name of the app instead of "osascript"
+  try { $.NSProcessInfo.processInfo.processName = NAME; } catch (e) {}
   if (argv[4] !== 'safe') {   // the launcher retries with 'safe' if this ever stops the window from opening
     try {
       var info = $.NSBundle.mainBundle.infoDictionary;
-      info.setObjectForKey('The Endurance', 'CFBundleName');
-      info.setObjectForKey('The Endurance', 'CFBundleDisplayName');
+      info.setObjectForKey(NAME, 'CFBundleName');
+      info.setObjectForKey(NAME, 'CFBundleDisplayName');
       log('app name set');
     } catch (e) { log('app name not set: ' + e); }
   }
@@ -271,13 +296,13 @@ function runWindow(argv) {
   }
 
   STEP = 'menu'; log('step menu');
-  // menu bar: The Endurance (quitting the app also stops the monitor) and Edit (copy / paste in the fields)
+  // menu bar: the app (quitting the app also stops the monitor) and Edit (copy / paste in the fields)
   var menubar = $.NSMenu.alloc.init;
   var appItem = $.NSMenuItem.alloc.init;
   menubar.addItem(appItem);
-  var appMenu = $.NSMenu.alloc.initWithTitle('The Endurance');
-  appMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Quit The Endurance (asks to confirm, stops the monitor)', 'terminate:', 'q'));
-  appItem.title = 'The Endurance';
+  var appMenu = $.NSMenu.alloc.initWithTitle(NAME);
+  appMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Quit ' + NAME + ' (asks to confirm, stops the monitor)', 'terminate:', 'q'));
+  appItem.title = NAME;
   appItem.submenu = appMenu;
   var editItem = $.NSMenuItem.alloc.init;
   menubar.addItem(editItem);
@@ -287,13 +312,28 @@ function runWindow(argv) {
   editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Paste', 'paste:', 'v'));
   editMenu.addItem($.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('Select All', 'selectAll:', 'a'));
   editItem.submenu = editMenu;
+  // Info: next to Edit, as in Puffin
+  try {
+    var crItem = $.NSMenuItem.alloc.init;
+    menubar.addItem(crItem);
+    var crMenu = $.NSMenu.alloc.initWithTitle('Info');
+    try { crMenu.autoenablesItems = false; } catch (e) {}
+    var ab = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('a \u00b7 About ' + NAME, 'showInfo:', 'i');
+    ab.target = W.delegate;
+    crMenu.addItem(ab);
+    crMenu.addItem($.NSMenuItem.separatorItem);
+    var tp = $.NSMenuItem.alloc.initWithTitleActionKeyEquivalent('b \u00b7 Third-party credits', 'showCredits:', '');
+    tp.target = W.delegate;
+    crMenu.addItem(tp);
+    crItem.submenu = crMenu;
+  } catch (e) { log('info menu: ' + e); }
   app.mainMenu = menubar;
 
   STEP = 'window'; log('step window');
   var style = $.NSWindowStyleMaskTitled | $.NSWindowStyleMaskClosable | $.NSWindowStyleMaskMiniaturizable | $.NSWindowStyleMaskResizable;
   W.win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
     $.NSMakeRect(0, 0, 640, 840), style, $.NSBackingStoreBuffered, false);
-  W.win.title = 'The Endurance';
+  W.win.title = NAME;
   try { W.win.contentMinSize = $.NSMakeSize(560, 520); } catch (e) { log('minsize not set: ' + e); }
   W.win.backgroundColor = $.NSColor.blackColor;
   W.win.titlebarAppearsTransparent = true;
@@ -305,16 +345,15 @@ function runWindow(argv) {
   W.web = $.WKWebView.alloc.initWithFrameConfiguration(
     W.win.contentView.bounds, $.WKWebViewConfiguration.alloc.init);
   W.web.autoresizingMask = 18;
-  var src = fileText(html) || '<body style="background:#000;color:#ff8a00">window.html not found</body>';
-  W.web.loadHTMLStringBaseURL(src, $.NSURL.fileURLWithPath(html));
+  W.web.loadHTMLStringBaseURL(pageText(), $.NSURL.fileURLWithPath(html));
   W.win.contentView.addSubview(W.web);
 
   STEP = 'timer'; log('step timer');
   W.sec = 0; setTimer(0.25);
 
   // never let macOS put this process to sleep (App Nap) or end it (automatic termination) while the monitor is running
-  try { W.activity = $.NSProcessInfo.processInfo.beginActivityWithOptionsReason(0x00EFFFFF, 'The Endurance monitor'); } catch (e) { log('activity not set: ' + e); }
-  try { $.NSProcessInfo.processInfo.disableAutomaticTermination('The Endurance monitor'); } catch (e) {}
+  try { W.activity = $.NSProcessInfo.processInfo.beginActivityWithOptionsReason(0x00EFFFFF, NAME + ' monitor'); } catch (e) { log('activity not set: ' + e); }
+  try { $.NSProcessInfo.processInfo.disableAutomaticTermination(NAME + ' monitor'); } catch (e) {}
   try { W.web.navigationDelegate = W.delegate; } catch (e) { log('navigation delegate not set: ' + e); }
   W.win.makeKeyAndOrderFront(null);
   app.activateIgnoringOtherApps(true);

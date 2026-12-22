@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.2 (pre-release)
+
+### Changed
+- **New name: Adélie Penguin** (until 0.9.1: The Endurance). The version number continues and the settings are kept.
+- New logo and icon, in the same style as Puffin and Arctic Tern.
+- New interface, the same as Puffin: header, tabs, octagons, panels, buttons and dialogs. The functions are the same.
+
+### Added
+- **Skins**, the same as Puffin: Dark, Light, C-G, Fantasy, Sci-Fi, Hacker. Gear at the top right, or Menu > Appearance. The phone pages follow the choice. Moving backgrounds only on the Home tab, still in SHOW mode.
+- **Info** in the menu bar: About, and Third-party credits with the licence texts. The credit also shows in the Finder (Get Info).
+
+### Fixed
+- A script error of the window when going from the OSC monitor tab straight to Network.
+
+### Not changed
+- Key apps and their readers.
+
 ## 0.9.1 (pre-release)
 
 ### Added
