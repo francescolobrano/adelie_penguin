@@ -33,17 +33,20 @@
   body.hacker .title .ea::after{top:-.05em}
   .ver{font-size:10px;letter-spacing:.14em;color:var(--dim)}
   .status{min-width:0;font-size:10px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;padding:2px 0}
-  /* small octagons: tabs, fields. The cut corners are drawn by four gradients (Puffin) */
+  /* two rows of four, always in the middle: at any width of the window they stay the same and nothing below moves */
+  #tabs{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:2px 0}#tabs>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px}
+  /* the outline of every octagon has one thickness, --wp: the same at any zoom (lineFit) */
+  /* small octagons: tabs, fields, cards. The cut corners are drawn by four gradients (Puffin) */
   .ptab{--q:7px;display:flex;align-items:center;border:1px solid var(--or);background:var(--bg);color:var(--or);font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;cursor:pointer;white-space:nowrap;line-height:14px;-webkit-appearance:none}
+  @media (max-width:640px){body.zN .ptab,body.zB .ptab{padding:4px 7px}body.zN #tabs>div,body.zB #tabs>div{column-gap:6px}body.zN .ver,body.zB .ver{letter-spacing:0}body.zN .hl,body.zB .hl{gap:6px}}   /* four in a row also in the smallest window */
   .ptab:hover{background:var(--hov2)}
   .ptab.on{background:var(--or);color:var(--onink)}
-  .ptab,select,input[type=number],input[type=text],input:not([type]){--bc:var(--or);--d:calc(var(--q)*.7071);border:var(--wc) solid var(--bc)!important;border-radius:0;
+  .ptab,select,input[type=number],input[type=text],input:not([type]),.advb,.warn,.expl,.dcard,.ifr,.tile,.rb{--bc:var(--or);--d:calc(var(--q)*.7071);border:var(--wp) solid var(--bc)!important;border-radius:0;
     clip-path:polygon(calc(0% + var(--q) + 1px) -1px,calc(100% - var(--q) - 1px) -1px,calc(100% + 1px) calc(0% + var(--q) + 1px),calc(100% + 1px) calc(100% - var(--q) - 1px),calc(100% - var(--q) - 1px) calc(100% + 1px),calc(0% + var(--q) + 1px) calc(100% + 1px),-1px calc(100% - var(--q) - 1px),-1px calc(0% + var(--q) + 1px));
-    background-image:linear-gradient(135deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px + var(--wc)*1.1),transparent calc(0% + var(--d) - .3px + var(--wc)*1.1)),
-      linear-gradient(225deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px + var(--wc)*1.1),transparent calc(0% + var(--d) - .3px + var(--wc)*1.1)),
-      linear-gradient(315deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px + var(--wc)*1.1),transparent calc(0% + var(--d) - .3px + var(--wc)*1.1)),
-      linear-gradient(45deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px + var(--wc)*1.1),transparent calc(0% + var(--d) - .3px + var(--wc)*1.1))!important;
+    background-image:linear-gradient(135deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) + var(--wp)*1.06),transparent calc(0% + var(--d) + var(--wp)*1.06)),
+      linear-gradient(225deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) + var(--wp)*1.06),transparent calc(0% + var(--d) + var(--wp)*1.06)),
+      linear-gradient(315deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) + var(--wp)*1.06),transparent calc(0% + var(--d) + var(--wp)*1.06)),
+      linear-gradient(45deg,transparent calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) - .3px),var(--bc) calc(0% + var(--d) + var(--wp)*1.06),transparent calc(0% + var(--d) + var(--wp)*1.06))!important;
     background-position:top left,top right,bottom right,bottom left!important;background-size:calc(0% + var(--q) + 3px) calc(0% + var(--q) + 3px)!important;background-repeat:no-repeat!important;background-origin:border-box!important}
   select,input[type=number],input[type=text],input:not([type]){--q:6px;font:inherit;font-size:12px;background-color:var(--bg);color:var(--or);padding:4px 7px;outline:none;-webkit-user-select:text;user-select:text}
   select{-webkit-appearance:none;appearance:none;padding:5px 22px 5px 10px;font-size:10px;max-width:270px;text-overflow:ellipsis}
@@ -62,9 +65,9 @@
   :hover::-webkit-scrollbar-thumb{background-color:var(--dim)}
   ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background-color:var(--or)}
   /* buttons */
-  .btn{--c:var(--or);--q:6px;font:inherit;border:0;padding:var(--wc);background:var(--c);cursor:pointer;color:var(--c);flex:none;
+  .btn{--c:var(--or);--q:6px;font:inherit;border:0;padding:var(--wp);background:var(--c);cursor:pointer;color:var(--c);flex:none;
     clip-path:polygon(calc(0% + var(--q) + 1px) -1px,calc(100% - var(--q) - 1px) -1px,calc(100% + 1px) calc(0% + var(--q) + 1px),calc(100% + 1px) calc(100% - var(--q) - 1px),calc(100% - var(--q) - 1px) calc(100% + 1px),calc(0% + var(--q) + 1px) calc(100% + 1px),-1px calc(100% - var(--q) - 1px),-1px calc(0% + var(--q) + 1px))}
-  .btn>span{--r:calc(var(--q) - var(--wc)*.375);display:block;background:var(--bg);padding:6px 12px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  .btn>span{--r:calc(var(--q) - var(--wp)*.414);display:block;background:var(--bg);padding:6px 12px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
     clip-path:polygon(calc(0% + var(--r) + 1px) -1px,calc(100% - var(--r) - 1px) -1px,calc(100% + 1px) calc(0% + var(--r) + 1px),calc(100% + 1px) calc(100% - var(--r) - 1px),calc(100% - var(--r) - 1px) calc(100% + 1px),calc(0% + var(--r) + 1px) calc(100% + 1px),-1px calc(100% - var(--r) - 1px),-1px calc(0% + var(--r) + 1px))}
   .btn:hover>span{background:var(--hov)}
   .btn.on>span{background:var(--c);color:var(--onink)}
@@ -72,10 +75,10 @@
   .btn[disabled]{opacity:.35;pointer-events:none}
   .btn.sm>span{padding:4px 8px;font-size:9px;letter-spacing:.1em}
   .seg{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}.seg .btn>span{padding:5px 8px;letter-spacing:.08em;text-align:center}.seg.eq .btn>span{min-width:62px}
-  .homeb{--c:var(--or);flex:none;width:30px;height:30px;border:0;padding:var(--wc);background:var(--c);cursor:pointer;color:var(--c);
-    clip-path:polygon(9px -1px,calc(100% - 9px) -1px,calc(100% + 1px) 9px,calc(100% + 1px) calc(100% - 9px),calc(100% - 9px) calc(100% + 1px),9px calc(100% + 1px),-1px calc(100% - 9px),-1px 9px)}
-  .homeb>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:var(--bg);
-    clip-path:polygon(8px -1px,calc(100% - 8px) -1px,calc(100% + 1px) 8px,calc(100% + 1px) calc(100% - 8px),calc(100% - 8px) calc(100% + 1px),8px calc(100% + 1px),-1px calc(100% - 8px),-1px 8px)}
+  .homeb{--c:var(--or);--q:8px;flex:none;width:30px;height:30px;border:0;padding:var(--wp);background:var(--c);cursor:pointer;color:var(--c);
+    clip-path:polygon(calc(0% + var(--q) + 1px) -1px,calc(100% - var(--q) - 1px) -1px,calc(100% + 1px) calc(0% + var(--q) + 1px),calc(100% + 1px) calc(100% - var(--q) - 1px),calc(100% - var(--q) - 1px) calc(100% + 1px),calc(0% + var(--q) + 1px) calc(100% + 1px),-1px calc(100% - var(--q) - 1px),-1px calc(0% + var(--q) + 1px))}
+  .homeb>span{--r:calc(var(--q) - var(--wp)*.414);display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:var(--bg);
+    clip-path:polygon(calc(0% + var(--r) + 1px) -1px,calc(100% - var(--r) - 1px) -1px,calc(100% + 1px) calc(0% + var(--r) + 1px),calc(100% + 1px) calc(100% - var(--r) - 1px),calc(100% - var(--r) - 1px) calc(100% + 1px),calc(0% + var(--r) + 1px) calc(100% + 1px),-1px calc(100% - var(--r) - 1px),-1px calc(0% + var(--r) + 1px))}
   .homeb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
   .homeb:hover>span{background:var(--hov)}.homeb.on>span{background:var(--c);color:var(--onink)}
   /* titles, rows, texts */
@@ -106,20 +109,18 @@
   .empty{color:var(--dim);font-size:10px;line-height:16px;padding:8px 0;letter-spacing:.08em}
   .big{font-weight:700;letter-spacing:.1em;text-align:center;color:var(--c)}
   /* big octagons, chips and cores: the system page of Puffin */
-  .enrow{display:flex;justify-content:space-evenly;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+  .enrow{display:flex;justify-content:center;gap:var(--eg,16px);flex-wrap:wrap;margin:6px 0 10px}
   body{--eb:150px}
   .enbig{--c:var(--or);position:relative;width:var(--eb);height:var(--eb);flex:none;color:var(--c)}
-  .enbig svg.frm{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;stroke:currentColor;fill:var(--bg);stroke-width:1.8;stroke-linejoin:round}
-  .enbig svg.frm path{vector-effect:non-scaling-stroke}
+  .enbig svg.frm{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;stroke:currentColor;fill:var(--bg);stroke-width:var(--ws,1);stroke-linejoin:round}
   .enbig .v{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:calc(var(--eb)*.267);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .enbig .v small{font-size:calc(var(--eb)*.12);margin-left:2px}
   .enbig .l{position:absolute;left:0;right:0;top:57%;text-align:center;font-size:11px;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase}
   .enbig .s{position:absolute;left:10%;right:10%;top:69%;text-align:center;font-size:9px;letter-spacing:.03em;color:var(--soft);line-height:12px;font-family:"Endurance Sans","Helvetica Neue",Arial,sans-serif}
   body.zN,body.zB{--eb:118px}
-  @media (min-width:660px){body.zN{--eb:150px}}
-  @media (max-width:620px){body.zB{--eb:104px}}
-  body.zN .enbig .s,body.zB .enbig .s{font-size:8px;line-height:10px;top:71%}body.zN .enbig .l,body.zB .enbig .l{font-size:9px;top:56%}
-  @media (min-width:660px){body.zN .enbig .s{font-size:9px;line-height:12px;top:69%}body.zN .enbig .l{font-size:11px;top:57%}}
+  /* their exact size follows the width of the window (ebFit); the texts inside follow the octagon */
+  body.zN .enbig .s,body.zB .enbig .s{font-size:max(8px,calc(4.2px + var(--eb)*.032));line-height:max(10px,calc(2.6px + var(--eb)*.0627));top:calc(11.2px + var(--eb)*.6156)}
+  body.zN .enbig .l,body.zB .enbig .l{font-size:max(9px,calc(1.6px + var(--eb)*.0627));top:calc(var(--eb)*.606 - 5.4px)}
   .enchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
   .enchip{--k:7px;flex:none}
   .enchip>.in{display:flex;align-items:baseline;gap:7px;padding:6px 11px;white-space:nowrap}
@@ -141,9 +142,8 @@
   @keyframes alth{50%{opacity:.12}}
   .busy{animation:bl 1s steps(2,start) infinite}
   @keyframes bl{50%{opacity:.35}}
-  /* flat octagons with one continuous outline (a mask cut in nine): advice, warnings, cards */
-  .advb,.warn,.expl,.dcard,.ifr,.tile,.rb{position:relative;border:0;background:var(--bg);--m:12px;clip-path:polygon(calc(0% + var(--m)*.8) 0,calc(100% - var(--m)*.8) 0,100% calc(0% + var(--m)*.8),100% calc(100% - var(--m)*.8),calc(100% - var(--m)*.8) 100%,calc(0% + var(--m)*.8) 100%,0 calc(100% - var(--m)*.8),0 calc(0% + var(--m)*.8))}
-  .advb::before,.warn::before,.expl::before,.dcard::before,.ifr::before,.tile::before,.rb::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:var(--bc,currentColor);pointer-events:none;-webkit-mask-box-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M9.3.75H50.7L59.25 9.3V50.7L50.7 59.25H9.3L.75 50.7V9.3Z' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") 12 / var(--m) stretch}
+  /* flat octagons: advice, warnings, cards (outline: see the tabs) */
+  .advb,.warn,.expl,.dcard,.ifr,.tile,.rb{--bc:currentColor;--q:9px;position:relative;background-color:var(--bg)}
   .advb{--c:var(--al3);color:var(--c);padding:8px 15px;margin:4px 0 8px;font-size:11px;line-height:16px;-webkit-user-select:text;user-select:text}
   .advb b{display:block;letter-spacing:.14em;font-size:11px}.advb span{color:var(--soft)}
   .advb.s1{--c:var(--al3)}.advb.s2{--c:var(--al2)}.advb.s3{--c:var(--al1)}
@@ -160,7 +160,7 @@
   .mm{border-bottom:1px solid var(--line);padding:5px 0}.mm:last-child{border-bottom:0}.mm .row{border:0;padding:1px 0}.mm .row .v+.v{flex:0 0 auto;max-width:60%}
   .mb{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px 0 3px}
   .pg{font-size:10px}
-  .rb{--m:7px;display:inline-block;font-size:9px;line-height:14px;padding:0 7px;margin-right:6px;letter-spacing:.08em;font-weight:400;text-transform:uppercase}
+  .rb{--q:5px;display:inline-block;font-size:9px;line-height:14px;padding:0 7px;margin-right:6px;letter-spacing:.08em;font-weight:400;text-transform:uppercase}
   .rb.main{color:var(--sok)}.rb.backup{color:var(--swn)}
   .tiles{display:flex;gap:8px;margin:0 0 10px}
   .tile{flex:1;text-align:center;padding:9px 4px}
@@ -172,7 +172,7 @@
   .dbar{height:5px;background:var(--bg2);margin:6px 0 2px}.dbar div{height:100%}
   .bar2{height:5px;background:var(--bg2);margin:8px 0}.bar2 div{height:100%;background:var(--gr);width:0}
   .ifr{--bc:var(--dim);display:flex;align-items:center;gap:12px;padding:9px 14px;margin:6px 0;cursor:pointer;color:var(--or);font:inherit;width:100%;text-align:left;-webkit-appearance:none}
-  .ifr:hover{background:var(--hov2)}.ifr.on{--bc:var(--sok)}
+  .ifr:hover{background-color:var(--hov2)}.ifr.on{--bc:var(--sok)}
   .ifr .fl{flex:none;width:18px;height:18px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:var(--onink)}
   .ifr.on .fl{border-color:var(--sok);background:var(--sok)}
   .ifr .m{flex:1;min-width:0}.ifr .n{display:block;font-size:12px;font-weight:700;overflow-wrap:anywhere}
@@ -220,10 +220,10 @@
   #credTxt{white-space:pre-wrap;font:10px/14px ui-monospace,Menlo,monospace;color:var(--soft);max-height:44vh;overflow:auto;border-top:1px solid var(--line);padding:8px 0;margin:8px 0 0;-webkit-user-select:text;user-select:text}
 </style></head><body>
 <div id="app">
-  <div class="hdr" id="hdr" style="--wc:var(--wch)">
+  <div class="hdr" id="hdr">
     <div class="hl"><div class="brand" id="brand" title="Home"><span class="logo" role="img" aria-label="Ad&eacute;lie Penguin"><i></i></span><div class="title serif" aria-label="Ad&eacute;lie Penguin">Ad<span class="ea">e</span>lie Penguin</div><span class="ver" id="ver"></span></div></div>
     <div class="hr"><span class="status" id="hst"></span><button class="homeb" id="bGear" title="Appearance"><span><svg viewBox="0 0 24 24"><path d="M19.6 10.2 L22.4 10.3 L22.4 13.7 L19.6 13.8 L18.6 16.1 L20.5 18.1 L18.1 20.5 L16.1 18.6 L13.8 19.6 L13.7 22.4 L10.3 22.4 L10.2 19.6 L7.9 18.6 L5.9 20.5 L3.5 18.1 L5.4 16.1 L4.4 13.8 L1.6 13.7 L1.6 10.3 L4.4 10.2 L5.4 7.9 L3.5 5.9 L5.9 3.5 L7.9 5.4 L10.2 4.4 L10.3 1.6 L13.7 1.6 L13.8 4.4 L16.1 5.4 L18.1 3.5 L20.5 5.9 L18.6 7.9Z"/><circle cx="12" cy="12" r="3.3"/></svg></span></button></div>
-    <div id="tabs" style="--wc:1px"><button class="ptab on" data-t="home">Home</button><button class="ptab" data-t="defcon">DEFCON</button><button class="ptab" data-t="osc">OSC mon</button><button class="ptab" data-t="auto">Autosave</button><button class="ptab" data-t="net">Network</button><button class="ptab" data-t="disk">Disk</button><button class="ptab" data-t="if">Network interfaces</button><button class="ptab" data-t="phone">Phone view</button></div>
+    <div id="tabs"><div><button class="ptab on" data-t="home">Home</button><button class="ptab" data-t="defcon">DEFCON</button><button class="ptab" data-t="osc">OSC mon</button><button class="ptab" data-t="auto">Autosave</button></div><div><button class="ptab" data-t="net">Network</button><button class="ptab" data-t="disk">Disk</button><button class="ptab" data-t="if">Network interfaces</button><button class="ptab" data-t="phone">Phone view</button></div></div>
   </div>
   <div id="scroll"><div id="views">
 
@@ -329,7 +329,7 @@
     <div class="fld cgrow"><label>Gradient</label><span class="trim"><input type="range" id="gCgG" min="0" max="100" step="1"><input type="number" id="gCgGn" min="0" max="100" step="1"><span class="u">%</span></span></div>
     <div class="fld hakrow"><label>Color</label><div class="seg" id="segHak"></div></div>
     <div class="fld"><label>Interface size</label><div class="seg eq" id="segZoom"></div></div>
-    <div class="pt">The same skins as Puffin. The phone pages follow the skin chosen here. The backgrounds of C-G, Fantasy, Sci-Fi and Hacker move only on the Home tab, and stand still in SHOW mode.</div>
+    <div class="pt">The same skins as Puffin. The phone pages follow the skin chosen here. The backgrounds of C-G, Fantasy, Sci-Fi and Hacker move only on the Home tab. In SHOW mode they stand still, unless you agree to keep them moving.</div>
   </div></div></div>
 </div>
 <script>/*SKIN_JS*/</script>
@@ -439,7 +439,7 @@ function render(){
   else if(TAB==="net")updNet(s);
   else if(TAB==="disk")updDisk(s);
   else if(TAB==="if")updIf(s);
-  updPhone(s);
+  updPhone(s);fxMode(s);
   var g=$("bGo");g.className="btn "+(s.running?"stop":"go");g.firstChild.textContent=s.running?"Stop":"Start";
 }
 
@@ -814,7 +814,19 @@ function showReset(){
 var ZOOMS={small:1,normal:1.25,big:1.5};
 function zoomName(){var z=(ST&&ST.zoom)||"small";return ZOOMS[z]?z:"small"}
 function applyZoom(){var n=zoomName(),z=ZOOMS[n];$("scroll").style.zoom=z;$("hdr").style.zoom=Math.min(z,1.25);
-  document.body.classList.toggle("zN",n==="normal");document.body.classList.toggle("zB",n==="big");if(TAB==="phone"&&PH_URL)phH()}
+  document.body.classList.toggle("zN",n==="normal");document.body.classList.toggle("zB",n==="big");ebFit();lineFit();if(TAB==="phone"&&PH_URL)phH()}
+/* outline of the octagons: 1.5 px on the screen at any zoom, always a whole number of screen pixels (as in Puffin);
+   --eg: space between the three big octagons, 16 px on the screen at any zoom and width */
+var EGAP=16;
+function lineFit(){var d=window.devicePixelRatio||1,z=ZOOMS[zoomName()];
+  [[document.documentElement,1],[$("hdr"),Math.min(z,1.25)],[$("scroll"),z],[$("phBox"),1]].forEach(function(e){var k=e[1]*d;e[0].style.setProperty("--wp",(Math.max(1,Math.round(1.5*d))+.004)/k+"px")});
+  $("scroll").style.setProperty("--eg",EGAP/z+"px");
+  /* the big ones are drawn 100 x 100: thickness in those units (a non-scaling stroke counts the zoom twice in WebKit) */
+  $("scroll").style.setProperty("--ws",Math.round(1.5*d)/(z*d)*100/(parseFloat(document.body._eb)||150))}
+/* the three big octagons with Zoom normal and big: as large as the window allows, without steps */
+function ebFit(){var n=zoomName(),b=document.body,r=n==="normal"?[118,150]:n==="big"?[104,118]:null;
+  var v=r?Math.max(r[0],Math.min(r[1],Math.floor((innerWidth/ZOOMS[n]-28-8-2*EGAP/ZOOMS[n])/3)))+"px":"";if(b._eb===v)return;b._eb=v;if(v)b.style.setProperty("--eb",v);else b.style.removeProperty("--eb")}
+window.addEventListener("resize",function(){ebFit();lineFit()});
 function showZoom(){
   var cur=zoomName();
   open_("zoom",head("Zoom")+'<div class="pt">Text size of this window. <b>small</b> is the original size; everything scales together.</div>'
@@ -828,6 +840,21 @@ function skinWant(s){
   if(SKPEND){if(s.skin===SKPEND.v||Date.now()-SKPEND.t>6000)SKPEND=null;else return SKPEND.v}
   return s.skin||"dark"}
 function applySkin(s){var v=skinWant(s);if(v!==SKIN){skinApply(v);if($("gveil").classList.contains("open"))drawLook()}}
+/* moving backgrounds in SHOW mode: only if the user agrees. Asked when going SHOW and when a moving skin is chosen in SHOW; the
+   answer is saved by the launcher (ST.fxshow: 1, 0, null = never asked) */
+var FXPEND=null,FXLAST="",FXASKED=false;   // FXPEND = the answer just given, until the status carries it
+var FXCOST='It keeps the Mac busy: measured on an Apple M4, about 30-50% of one CPU core and 20-40% of the graphics chip, which QLab may need for video.';
+function fxShowVal(){if(FXPEND){if((ST&&ST.fxshow===FXPEND.v)||Date.now()-FXPEND.t>6000)FXPEND=null;else return FXPEND.v}return ST?ST.fxshow:null}
+function fxShowOk(){return fxShowVal()===1}
+function fxMoves(){return typeof FX_ON!=="undefined"&&FX_ON.indexOf(theme)>=0}
+function fxMode(s){
+  if(s.running&&isShow()&&fxMoves()&&fxShowVal()==null&&!FXASKED&&!panel&&TAB==="home"){FXASKED=true;fxAsk()}
+  var m=isShow()+"/"+fxShowOk();if(m!==FXLAST){FXLAST=m;if(typeof fxSync==="function")fxSync()}}
+function fxAsk(){
+  open_("fxshow",head("Moving background in SHOW mode")+'<div class="pt">The background of this skin can keep moving on the Home tab during the show. '+FXCOST+'</div>'+btns([["pCancel","Keep it still","dim"],["pOk","Keep it moving","go"]]));
+  $("pCancel").onclick=function(){fxAnswer(0)};$("pOk").onclick=function(){fxAnswer(1)}}
+function fxAnswer(v){FXASKED=true;FXPEND={v:v,t:Date.now()};send("fxshow",[v]);closePanel();render()}
+function skinPick(v){skinSet(v);if(ST&&ST.running&&isShow()&&fxMoves()&&!fxShowOk()){hideLook();fxAsk()}}
 function skinSet(v,keep){SKPEND={v:v,t:Date.now()+(keep?600000:0)};skinApply(v);if(!keep)send("skin",[v])}   // keep = while a slider moves: not saved yet
 function seg(id,list,cur,fn){var h=list.map(function(x){return '<button class="btn'+(x[0]===cur?" on":"")+'" data-v="'+x[0]+'"><span>'+x[1]+'</span></button>'}).join("");setH(id,h);
   $(id).onclick=function(e){var b=e.target.closest(".btn");if(b)fn(b.getAttribute("data-v"))}}
@@ -835,7 +862,7 @@ var CGV=[206,75],HKV="green";   // the last colours used, kept while other skins
 function drawLook(){
   var p=SKIN.split(" ");if(p[0]==="cg")CGV=[+p[1],+p[2]];if(p[0]==="hacker")HKV=p[1];
   seg("segSkin",[["dark","Dark"],["light","Light"],["cg","C-G"],["fantasy","Fantasy"],["scifi","Sci-Fi"],["hacker","Hacker"]],p[0],function(v){
-    skinSet(v==="cg"?"cg "+CGV.join(" "):v==="hacker"?"hacker "+HKV:v);drawLook()});
+    skinPick(v==="cg"?"cg "+CGV.join(" "):v==="hacker"?"hacker "+HKV:v);drawLook()});
   seg("segHak",[["green","Dark green"],["blue","Dark blue"],["red","Dark red"]],HKV,function(v){skinSet("hacker "+v);drawLook()});
   seg("segZoom",[["small","Small"],["normal","Normal"],["big","Big"]],zoomName(),function(v){if(ST)ST.zoom=v;send("zoom",[v]);applyZoom();drawLook()});
   [["gCgH",0],["gCgHn",0],["gCgG",1],["gCgGn",1]].forEach(function(x){var e=$(x[0]);if(document.activeElement!==e)e.value=CGV[x[1]]});
@@ -938,17 +965,21 @@ function showQuit(){
 
 $("mBtn").onclick=function(){
   if(!ST||!ST.running){done("Mode",'<div class="pw">Start Adélie Penguin first.</div>');return}
-  var sh=isShow();
+  var sh=isShow(),ask=!sh&&fxMoves();
+  function go(v){busy=true;$("pbody").innerHTML=head("Mode")+'<div class="pt busy">Changing mode...</div>';
+    if(!sh){FXASKED=true;FXPEND={v:v,t:Date.now()}}send("mode",sh?["edit"]:["show",v])}
   open_("mode",head(sh?"Switch to EDIT mode":"Switch to SHOW mode")+'<div class="pt">'+(sh
     ?'<b>EDIT</b>: everything is allowed from the app (autosave, OSC monitor, network discovery). Use it while preparing the show.'
     :'<b>SHOW</b> is for the live show: autosave, OSC monitor and network discovery are <b>switched off</b> and locked, and the automatic network scan stops. Only the DEFCON log keeps running, which costs almost nothing.')+'</div>'
-    +btns([["pCancel","Cancel","dim"],["pOk",sh?"Go EDIT":"Go SHOW","go"]]));
+    +(ask?'<div class="pt"><b>Moving background</b>: the background of this skin can keep moving on the Home tab during the show. '+FXCOST+'</div>':"")
+    +btns(ask?[["pCancel","Cancel","dim"],["pStill","Go SHOW, still","go"],["pOk","Go SHOW, moving","go"]]:[["pCancel","Cancel","dim"],["pOk",sh?"Go EDIT":"Go SHOW","go"]]));
   $("pCancel").onclick=closePanel;
-  $("pOk").onclick=function(){busy=true;$("pbody").innerHTML=head("Mode")+'<div class="pt busy">Changing mode...</div>';send("mode",[sh?"edit":"show"])}};
+  $("pOk").onclick=function(){go(ask?1:0)};if(ask)$("pStill").onclick=function(){go(0)}};
 function onResult(r){
   if(r.cmd==="licence"){licText(r);return}
   if(r.cmd==="mode"){if(!r.ok)done("Mode",'<div class="pw">'+esc(r.text||"Mode not changed.")+'</div>');else closePanel();return}
   if(r.cmd==="skin"){if(!r.ok)done("Appearance",'<div class="pw">'+esc(r.text||"Not saved.")+'</div>');return}
+  if(r.cmd==="fxshow"){if(!r.ok)done("Moving background",'<div class="pw">'+esc(r.text||"Not saved.")+'</div>');return}
   if(r.cmd==="awake"){if(!r.ok){if(ST)ST.awake=false;done("Keep awake",'<div class="pw">'+esc(r.text||"Not changed.")+'</div>')}return}
   if(r.cmd==="netsel"){if(!r.ok)done("Network interfaces",'<div class="pw">'+esc(r.text||"Not saved.")+'</div>');return}
   if(r.cmd==="start"&&!r.ok&&/^NETSEL/.test(r.text||"")){closePanel();setTab("if");return}

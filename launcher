@@ -1,8 +1,8 @@
 #!/bin/bash
-# Adélie Penguin 0.9.2 (until 0.9.1: The Endurance) - control window (the skins of Puffin, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
+# Adélie Penguin 0.9.3 (until 0.9.1: The Endurance) - control window (the skins of Puffin, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
 # Also: "launcher --status" and "launcher --do <command>" (used by the window). If the window cannot open, a plain dialog version is used.
 # It does not open the browser. The monitor is viewed from the phone.
-VER="0.9.2"
+VER="0.9.3"
 # On Apple Silicon the app may start under Rosetta (translated); the graphic window needs a native process.
 if [ "$1" != "--status" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ] && [ -z "$DP_NATIVE" ]; then
   export DP_NATIVE=1
@@ -386,9 +386,15 @@ do_skin() {  # $1 = the skin (see Resources/skin.js), remembered between launche
   else res skin false "bad value"; fi
 }
 
-do_mode() {  # $1 = edit | show
+do_fxshow() {  # $1 = 1 | 0: the user agreed (or not) to moving backgrounds in SHOW mode; remembered between launches
+  case "$1" in 0|1) if mkdir -p "$CFG_DIR" && printf '%s' "$1" > "$CFG_DIR/fxshow"; then res fxshow true "ok"; else res fxshow false "Could not save the choice."; fi ;; *) res fxshow false "bad value" ;; esac
+}
+
+do_mode() {  # $1 = edit | show, $2 = with show: 1 | 0, moving backgrounds or still (see do_fxshow)
   need_run mode || return
-  if [ "$(curl -s --max-time 5 -X POST "http://127.0.0.1:$PORT/mode?value=$1" 2>/dev/null)" = "ok" ]; then res mode true "ok"; else res mode false "Adélie Penguin did not answer."; fi
+  if [ "$(curl -s --max-time 5 -X POST "http://127.0.0.1:$PORT/mode?value=$1" 2>/dev/null)" = "ok" ]; then
+    if [ "$1" = show ]; then case "$2" in 0|1) mkdir -p "$CFG_DIR" && printf '%s' "$2" > "$CFG_DIR/fxshow" ;; esac; fi
+    res mode true "ok"; else res mode false "Adélie Penguin did not answer."; fi
 }
 
 do_keyapp() {  # $1 = app name (empty = none)
@@ -409,18 +415,19 @@ status_json() {
     case "$EXTRA" in "{"*"}") ;; *) EXTRA="null" ;; esac
   fi
   case "$ST" in *'"osc_enabled": true'*) osc=true ;; esac
-  local ZM="" SK="" CACHE="$UI_DIR/nets.cache" NL="" ln AWK=false AP=""
+  local ZM="" SK="" FXW="" CACHE="$UI_DIR/nets.cache" NL="" ln AWK=false AP=""
   read -r AP 2>/dev/null < "$UI_DIR/awake.pid"; AP="${AP//[^0-9]/}"; [ -n "$AP" ] && kill -0 "$AP" 2>/dev/null && AWK=true
   read -r ZM < "$CFG_DIR/zoom" 2>/dev/null; ZM="${ZM//[^a-z]/}"; ZM="${ZM:0:8}"
   IFS= read -r SK < "$CFG_DIR/skin" 2>/dev/null; [[ "$SK" =~ $SKIN_RE ]] || SK=dark
+  read -r FXW 2>/dev/null < "$CFG_DIR/fxshow"; case "$FXW" in 0|1) ;; *) FXW=null ;; esac   # null = never asked
   if [ -f "$CACHE" ] && [ $(( $(date +%s) - $(stat -f %m "$CACHE" 2>/dev/null || echo 0) )) -lt 30 ]; then
     { IFS= read -r HOST; while IFS= read -r ln; do NL="$NL$ln"$'\n'; done; } < "$CACHE"
   else
     HOST="$(scutil --get LocalHostName 2>/dev/null)"; NL="$(net_lines)"
     mkdir -p "$UI_DIR" 2>/dev/null && { printf '%s\n%s\n' "$HOST" "$NL" > "$CACHE.tmp" && mv "$CACHE.tmp" "$CACHE"; } 2>/dev/null
   fi
-  printf '{"version":"%s","running":%s,"osc":%s,"port":%s,"host":"%s","zoom":"%s","skin":"%s","awake":%s,"netsel":%s,"state":%s,"extra":%s,"times":{"sys":%s,"apps":%s,"qlab":%s,"peers":%s},"nets":[' \
-    "$VER" "$run" "$osc" "$PORT" "$(jstr "$HOST")" "$ZM" "$SK" "$AWK" "$NS" "$ST" "$EXTRA" "$(fmt "$SYS")" "$(fmt "$APPS")" "$(fmt "$QLAB")" "$(fmt "$PEERS")"
+  printf '{"version":"%s","running":%s,"osc":%s,"port":%s,"host":"%s","zoom":"%s","skin":"%s","fxshow":%s,"awake":%s,"netsel":%s,"state":%s,"extra":%s,"times":{"sys":%s,"apps":%s,"qlab":%s,"peers":%s},"nets":[' \
+    "$VER" "$run" "$osc" "$PORT" "$(jstr "$HOST")" "$ZM" "$SK" "$FXW" "$AWK" "$NS" "$ST" "$EXTRA" "$(fmt "$SYS")" "$(fmt "$APPS")" "$(fmt "$QLAB")" "$(fmt "$PEERS")"
   while IFS='|' read -r NAME IPA MODE RT; do
     [ -n "$IPA" ] || continue
     printf '%s{"name":"%s","ip":"%s","mode":"%s","router":"%s"}' "$sep" "$(jstr "$NAME")" "$(jstr "$IPA")" "$(jstr "$MODE")" "$(jstr "$RT")"; sep=","
@@ -471,7 +478,8 @@ do_cmd() {
     keyapp) do_keyapp "$1" ;;
     call) do_call "$1" ;;
     keyset) do_keyset "$1" "$2" ;;
-    mode) do_mode "$1" ;;
+    mode) do_mode "$1" "$2" ;;
+    fxshow) do_fxshow "$1" ;;
     zoom) do_zoom "$1" ;;
     skin) do_skin "$1" ;;
     awake) do_awake "$1" ;;

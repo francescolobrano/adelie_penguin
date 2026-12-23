@@ -6,7 +6,7 @@ Standard library only, no installation.
 Usage:  python3 endurance.py
 Then open on the iPhone:  http://MAC-IP:8080
 """
-VERSION = "0.9.2"
+VERSION = "0.9.3"
 
 import ctypes
 import ipaddress
@@ -559,7 +559,7 @@ def app_name(path):
     """Groups processes by app: 'Google Chrome.app/.../Helper' -> 'Google Chrome'."""
     for part in path.split("/"):
         if part.endswith(".app"):
-            return APP_NAME if part in ("Adelie_Penguin.app", "Adélie_Penguin.app", "The_Endurance.app") else part[:-4]
+            return APP_NAME if part == "The_Endurance.app" or part.endswith(("lie Penguin.app", "lie_Penguin.app")) else part[:-4]   # not the "é": ps writes it as M-CM-)
     return os.path.basename(path)
 
 

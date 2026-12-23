@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.3 (pre-release)
+
+### Added
+- **Moving backgrounds in SHOW mode, only if you agree.** Going to SHOW with a moving skin (C-G, Fantasy, Sci-Fi, Hacker) asks whether the background stands still or keeps moving. It asks also when you pick one of those skins while in SHOW, and once if the app opens in SHOW and you have not answered yet. Without a yes the background stands still.
+
+### Changed
+- The app file is now called `Adélie Penguin.app`, without the underscore. The old `Adelie_Penguin.app` is not replaced: move it to the Bin. The settings are kept.
+- The tabs at the top are always centred, in two rows of four, at any window size.
+- The three big octagons are closer, always at the same distance, at any zoom and window size.
+- One line thickness for every octagon of the window (tabs, buttons, menu, panels, cards), the same at any zoom.
+
+### Fixed
+- Moving backgrounds stayed frozen after going from SHOW back to EDIT.
+- Resizing the window restarted the background and moved parts of the page: the header now keeps its height and the big octagons follow the width without jumps.
+- Hacker skin with Zoom Normal or Big in a narrow window: the version touched "Monitoring".
+
 ## 0.9.2 (pre-release)
 
 ### Changed

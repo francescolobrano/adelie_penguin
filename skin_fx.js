@@ -1,9 +1,27 @@
 // Adélie Penguin: the animated backgrounds of Puffin 0.8.32 (C-G, Fantasy, Sci-Fi, Hacker), behind the Home tab of the window.
 // Made by copia_skin_da_puffin.py: do not edit by hand.
 document.body.insertAdjacentHTML("afterbegin",'<svg id="cgDefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs><linearGradient id="cgOct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".46" stop-color="#f2faff" stop-opacity=".9"/><stop offset=".47" stop-color="#d9f0ff" stop-opacity=".86"/><stop offset="1" stop-color="#bfe6fb" stop-opacity=".9"/></linearGradient><linearGradient id="cgOctH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".46" stop-color="#e6f6ff"/><stop offset=".47" stop-color="#b8e4ff"/><stop offset="1" stop-color="#93d4fb"/></linearGradient><linearGradient id="fanOct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1424" stop-opacity=".93"/><stop offset=".5" stop-color="#140a16" stop-opacity=".9"/><stop offset="1" stop-color="#0b0610" stop-opacity=".93"/></linearGradient><linearGradient id="fanOctH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1f32" stop-opacity=".95"/><stop offset=".55" stop-color="#2a1022" stop-opacity=".93"/><stop offset="1" stop-color="#3a1808" stop-opacity=".95"/></linearGradient><linearGradient id="sciOct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3442" stop-opacity=".8"/><stop offset=".5" stop-color="#03121a" stop-opacity=".74"/><stop offset="1" stop-color="#02080e" stop-opacity=".82"/></linearGradient><linearGradient id="hakOct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3a1a" stop-opacity=".82"/><stop offset=".5" stop-color="#03140a" stop-opacity=".78"/><stop offset="1" stop-color="#010805" stop-opacity=".85"/></linearGradient><linearGradient id="hakOctH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11602c" stop-opacity=".9"/><stop offset=".5" stop-color="#073018" stop-opacity=".86"/><stop offset="1" stop-color="#041c0d" stop-opacity=".9"/></linearGradient><linearGradient id="hakOctR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d0c06" stop-opacity=".82"/><stop offset=".5" stop-color="#160403" stop-opacity=".78"/><stop offset="1" stop-color="#090101" stop-opacity=".85"/></linearGradient><linearGradient id="hakOctRH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e1509" stop-opacity=".82"/><stop offset=".5" stop-color="#330905" stop-opacity=".78"/><stop offset="1" stop-color="#1e0503" stop-opacity=".85"/></linearGradient><linearGradient id="hakOctB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2550" stop-opacity=".82"/><stop offset=".5" stop-color="#05102a" stop-opacity=".78"/><stop offset="1" stop-color="#020713" stop-opacity=".85"/></linearGradient><linearGradient id="hakOctBH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#164089" stop-opacity=".82"/><stop offset=".5" stop-color="#0a2150" stop-opacity=".78"/><stop offset="1" stop-color="#05132f" stop-opacity=".85"/></linearGradient><linearGradient id="sciOctH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5a70" stop-opacity=".9"/><stop offset=".5" stop-color="#06303e" stop-opacity=".85"/><stop offset="1" stop-color="#041c26" stop-opacity=".9"/></linearGradient></defs></svg>'+'<canvas id="homeFx" aria-hidden="true"></canvas>');
-// where and when they are drawn: only on the Home tab; in SHOW mode they stand still (one frame, no work during the show)
+// where and when they are drawn: only on the Home tab; in SHOW mode they stand still (no work during the show) unless the user
+// agreed to keep them moving. A still scene first runs for a moment, so that its pictures are loaded
 function fxHome(){return TAB==="home"}
-function fxStill(){return isShow()}
+function fxStill(){return isShow()&&!fxShowOk()&&!!(FXS&&FXS.parts)&&FXS.t-FXS.t0>.4}
+// the scene for a window of w x h. Hacker: its board is made once for the whole screen, and the window shows the middle of it
+function fxInit(w,h){const F=FX[FXS.theme];if(FXS.theme!=="hacker")return F.init(w,h);
+  const aw=Math.max(w,screen.width||0),ah=Math.max(h,screen.height||0),P=F.init(aw,ah);
+  P.all=P.traces;P.aw=aw;P.ah=ah;fxBoard(P,aw,ah,w,h);return P}
+function fxBoard(P,ow,oh,w,h){const dx=(w-ow)/2,dy=(h-oh)/2;
+  P.all.forEach(r=>{r.P.forEach(p=>{p[0]+=dx;p[1]+=dy});[r.p0,r.p1].forEach(p=>{p.x+=dx;p.y+=dy})});
+  P.traces=P.all.filter(r=>r.p0.x>-30&&r.p0.x<w+30&&r.p0.y>-30&&r.p0.y<h+30)}
+// the window went from ow x oh to w x h: what is on the screen stays, spread over the new size (Sci-Fi needs nothing: its places
+// are fractions of the window); the number of bubbles and embers follows the area, as in init
+function fxFit(name,P,ow,oh,w,h){const sx=w/ow,sy=h/oh,mv=l=>l.forEach(o=>{o.x*=sx;o.y*=sy}),
+    fill=(l,n,make,least)=>{while(l.length<n)l.push(make());while(l.length>n){let j=0;l.forEach((o,i)=>{if(least(o)<least(l[j]))j=i});l.splice(j,1)}};
+  if(name==="cg"){[P.bub,P.small,P.motes,P.pops].forEach(mv);P.em.forEach(e=>{e.x*=sx});P.glints.forEach(q=>{q.x*=sx});P.w=w;P.h=h;
+    fill(P.bub,Math.max(26,Math.min(70,Math.round(w*h/21000))),()=>{const r=3+44*Math.pow(Math.random(),3.2);
+      return{x:fxR(0,w),y:h+r+fxR(0,h*.25),r,f:fxR(.5,1.4),a:fxR(4,10)+r*.25,ph:fxR(0,7),v:16+r*1.25+fxR(0,10)}},o=>o.r)}
+  else if(name==="fantasy"){const k=Math.max(w,h)/Math.max(ow,oh);mv(P.fog);P.fog.forEach(f=>{f.r*=k});mv(P.emb);
+    fill(P.emb,Math.max(40,Math.min(120,Math.round(w*h/12000))),()=>FX.fantasy.ember(w,h,false),o=>1-o.life/o.max)}
+  else if(name==="hacker"){if(w>P.aw||h>P.ah){const N=fxInit(w,h);N.term=P.term;Object.assign(P,N)}else fxBoard(P,ow,oh,w,h)}}
 function fxBack(el){return!!(el&&el.matches&&el.matches("#app,#scroll,#v_home,.hsec,.hsec>*,.enrow,.enchips,.enact"))}
 function fxFoot(){const b=document.querySelector(".bar");return(b?b.offsetHeight:0)+16}
 function ptr(e){return{x:e.clientX,y:e.clientY}}
@@ -14,12 +32,12 @@ function fxSync(){if(!FXS)return;const on=fxHome()&&FX_ON.includes(theme);/* 0.7
   if(on&&!document.hidden&&!FXS.raf){FXS.last=0;FXS.raf=requestAnimationFrame(fxFrame)}}
 function fxFrame(ts){FXS.raf=0;if(!document.body.classList.contains("fxon")||document.hidden)return;
   if(!fxStill())FXS.raf=requestAnimationFrame(fxFrame);
-  if(FXS.last&&!fxStill()&&ts-FXS.last<30)return;   // 120 Hz screens: one frame in two; 0.7.32: behind Custom 30 a second
-  const dt=FXS.last?Math.min(.1,(ts-FXS.last)/1000):1/60;FXS.last=ts;FXS.t+=dt;
+  if(FXS.last&&!fxStill()&&innerWidth===FXS.w&&innerHeight===FXS.h&&ts-FXS.last<30)return;   // 120 Hz screens: one frame in two; 0.7.32: behind Custom 30 a second
+  const dt=fxStill()?0:FXS.last?Math.min(.1,(ts-FXS.last)/1000):1/60;FXS.last=ts;FXS.t+=dt;
   const c=FXS.cv,d=devicePixelRatio||1,w=innerWidth,h=innerHeight,W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));
-  if(c.width!==W||c.height!==H){c.width=W;c.height=H;FXS.parts=null}
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;if(FXS.parts)fxFit(FXS.theme,FXS.parts,FXS.w,FXS.h,w,h)}FXS.w=w;FXS.h=h;
   const g=FXS.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1;g.clearRect(0,0,W,H);g.setTransform(d,0,0,d,0,0);
-  if(!FXS.parts)FXS.parts=FX[FXS.theme].init(w,h);
+  if(!FXS.parts){FXS.parts=fxInit(w,h);FXS.t0=FXS.t}
   FX[FXS.theme].draw(g,w,h,dt,FXS.t,FXS.parts)}
 // an octagon (flat on top, like those of the home) of radius r around x,y, turned by rot
 function fxOct(g,r,rot,x=0,y=0){g.beginPath();for(let i=0;i<8;i++){const a=rot+Math.PI/8+i*Math.PI/4;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}

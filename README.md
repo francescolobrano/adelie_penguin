@@ -6,7 +6,7 @@
 
 A show-risk monitor for live-show Macs. It watches the machine that runs your show (QLab and other key apps), tells you at a glance how close it is to trouble, and serves everything as a web page you can open from your phone.
 
-Crafted by Francesco Lo Brano. Version 0.9.2 (pre-release).
+Crafted by Francesco Lo Brano. Version 0.9.3 (pre-release).
 
 > **Status: pre-release.** Developed and used on real shows, but several features have only been tested with simulations. See [Tested / untested](#tested--untested).
 
@@ -33,13 +33,13 @@ Everything is local. Nothing is sent to the internet, and the browser is never o
 ## Install
 
 1. Download the latest zip from the [Releases](../../releases) page. It contains the app, a PDF install guide and a short PDF presentation.
-2. Unzip it. If a previous version (also The Endurance 0.9.x) is open, quit it first: they use the same port. Your settings are kept.
+2. Unzip it. If a previous version (also The Endurance 0.9.x) is open, quit it first: they use the same port. Your settings are kept. Up to 0.9.2 the app file was called `Adelie_Penguin.app`: move that one to the Bin.
 3. The app is **not signed with an Apple developer certificate**, so macOS will block the first launch. The install guide in the zip lists the exact steps and the Terminal commands to open it.
 4. Start the monitor from the control window, then open `http://<MAC-IP>:8080` on your phone.
 
 ## Repository layout
 
-The source files sit at the root of the repository. In the app they go inside `Adelie_Penguin.app/Contents/`:
+The source files sit at the root of the repository. In the app they go inside `Adélie Penguin.app/Contents/`:
 
 ```
 launcher                 -> MacOS/launcher                 bash launcher and control commands
@@ -65,7 +65,8 @@ Not yet tested on real hardware or workspaces:
 - Pull info and Call between two Macs
 - Keep awake (screensaver and sleep left alone for a long time)
 - PowerPoint through OSC (OSCPoint) and PowerPoint Automation
-- 0.9.2 on Intel Macs and with a real show running
+- 0.9.2 and 0.9.3 on Intel Macs and with a real show running
+- 0.9.3: moving backgrounds in SHOW mode next to a real QLab video (they use more CPU and GPU than still ones)
 - Quit from the Dock menu
 - Beta key-app readers (Ableton, Arena, vMix and others)
 - Scale of the Live Professor DSP value (assumed 0 to 1, shown as a percentage)
