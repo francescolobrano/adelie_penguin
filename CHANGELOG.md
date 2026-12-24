@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.4 (pre-release)
+
+### Changed
+- The **About** window is the one of all the apps of Axis Mundi: the logo of Axis Mundi and the one of Adélie Penguin next to each other, in the colour of the skin. The buttons Licence and Third-party credits are still there.
+
+### Not changed
+- Everything else is as in 0.9.3.
+
 ## 0.9.3 (pre-release)
 
 ### Added

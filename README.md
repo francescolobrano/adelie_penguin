@@ -6,7 +6,7 @@
 
 A show-risk monitor for live-show Macs. It watches the machine that runs your show (QLab and other key apps), tells you at a glance how close it is to trouble, and serves everything as a web page you can open from your phone.
 
-Crafted by Francesco Lo Brano. Version 0.9.3 (pre-release).
+Crafted by Francesco Lo Brano. Version 0.9.4 (pre-release).
 
 > **Status: pre-release.** Developed and used on real shows, but several features have only been tested with simulations. See [Tested / untested](#tested--untested).
 
@@ -65,7 +65,7 @@ Not yet tested on real hardware or workspaces:
 - Pull info and Call between two Macs
 - Keep awake (screensaver and sleep left alone for a long time)
 - PowerPoint through OSC (OSCPoint) and PowerPoint Automation
-- 0.9.2 and 0.9.3 on Intel Macs and with a real show running
+- 0.9.2 to 0.9.4 on Intel Macs and with a real show running
 - 0.9.3: moving backgrounds in SHOW mode next to a real QLab video (they use more CPU and GPU than still ones)
 - Quit from the Dock menu
 - Beta key-app readers (Ableton, Arena, vMix and others)

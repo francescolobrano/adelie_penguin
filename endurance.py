@@ -6,7 +6,7 @@ Standard library only, no installation.
 Usage:  python3 endurance.py
 Then open on the iPhone:  http://MAC-IP:8080
 """
-VERSION = "0.9.3"
+VERSION = "0.9.4"
 
 import ctypes
 import ipaddress

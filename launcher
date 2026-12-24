@@ -1,8 +1,8 @@
 #!/bin/bash
-# Adélie Penguin 0.9.3 (until 0.9.1: The Endurance) - control window (the skins of Puffin, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
+# Adélie Penguin 0.9.4 (until 0.9.1: The Endurance) - control window (the skins of Puffin, same look as the browser page): status, monitoring times menu, purge RAM, OSC monitor, Start / Stop.
 # Also: "launcher --status" and "launcher --do <command>" (used by the window). If the window cannot open, a plain dialog version is used.
 # It does not open the browser. The monitor is viewed from the phone.
-VER="0.9.3"
+VER="0.9.4"
 # On Apple Silicon the app may start under Rosetta (translated); the graphic window needs a native process.
 if [ "$1" != "--status" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ] && [ -z "$DP_NATIVE" ]; then
   export DP_NATIVE=1
